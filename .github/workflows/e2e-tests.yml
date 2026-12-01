@@ -57,8 +57,11 @@ jobs:
         with:
           driver-opts: image=moby/buildkit:buildx-stable-1
 
-      - name: Install tools
-        run: make install-tools
+      - name: Tools
+        uses: ./.github/actions/tools
+        with:
+          tools: golangci-lint chainsaw kind kustomize helmdocs
+          go-version: ${{ env.GO_VERSION }}
         env:
           GOFLAGS: "-buildvcs=false"
 

@@ -240,3 +240,14 @@ e2e-cleanup: kind-delete-cluster ## Cleanup e2e test resources
 
 help: ## Display this help screen
 	@awk 'BEGIN {FS = ":.*##"; printf "\nUsage:\n  make \033[36m<target>\033[0m\n"} /^[a-zA-Z0-9_-]+:.*?##/ { printf "  \033[36m%-15s\033[0m %s\n", $$1, $$2 } /^##@/ { printf "\n\033[1m%s\033[0m\n", substr($$0, 5) } ' $(MAKEFILE_LIST)
+
+# Version of each tool target that CI caches. tools-key joins them into the cache key.
+TOOL_VERSION_golangci-lint = $(GOLANGCI_LINT_VERSION)
+TOOL_VERSION_chainsaw = $(CHAINSAW_VERSION)
+TOOL_VERSION_kind = $(KIND_VERSION)
+TOOL_VERSION_kustomize = $(KUSTOMIZE_VERSION)
+TOOL_VERSION_helmdocs = $(HELMDOCS_VERSION)
+
+.PHONY: tools-key
+tools-key: ## Print <tool>-<version> of each target in TOOLS, joined by '-' (CI cache key).
+	@echo $(foreach tool,$(or $(TOOLS),$(error TOOLS is required)),$(tool)-$(or $(TOOL_VERSION_$(tool)),$(error no version for tool $(tool)))) | tr ' ' '-'
