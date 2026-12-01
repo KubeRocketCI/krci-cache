@@ -26,6 +26,12 @@ jobs:
           check-latest: true
           cache: true
 
+      - name: Tools
+        uses: ./.github/actions/tools
+        with:
+          tools: golangci-lint
+          go-version: ${{ env.GO_VERSION }}
+
       - name: Lint Go Code
         run: make lint
 
