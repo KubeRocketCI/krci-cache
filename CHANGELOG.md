@@ -2,6 +2,27 @@
 ## [Unreleased]
 
 
+<a name="v0.6.0"></a>
+## [v0.6.0] - 2026-12-02
+### Bug Fixes
+
+- Retry signature and Rekor lookups in the release workflow
+- Switch image to distroless static base
+
+### Documentation
+
+- Update Changelog
+
+### Dependencies
+
+- bump github.com/labstack/echo/v4
+
+### Routine
+
+- Cache CI tools by version
+- Update current development version
+
+
 <a name="v0.5.0"></a>
 ## [v0.5.0] - 2026-11-17
 ### Features
@@ -159,7 +180,8 @@
 - update dependencies
 
 
-[Unreleased]: https://github.com/KubeRocketCI/krci-cache/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/KubeRocketCI/krci-cache/compare/v0.6.0...HEAD
+[v0.6.0]: https://github.com/KubeRocketCI/krci-cache/compare/v0.5.0...v0.6.0
 [v0.5.0]: https://github.com/KubeRocketCI/krci-cache/compare/v0.4.0...v0.5.0
 [v0.4.0]: https://github.com/KubeRocketCI/krci-cache/compare/v0.3.0...v0.4.0
 [v0.3.0]: https://github.com/KubeRocketCI/krci-cache/compare/v0.2.0...v0.3.0
