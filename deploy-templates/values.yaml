@@ -27,12 +27,12 @@ fullnameOverride: ""
 podAnnotations: {}
 # -- Specifies privilege and access control configurations for krci-cache pods.
 # runAsUser and runAsGroup set the cache volume owner applied by the fix-permissions init container.
-# Default 1001 matches the image USER.
+# Defaults match the image user.
 podSecurityContext:
   runAsNonRoot: true
-  runAsUser: 1001
-  runAsGroup: 1001
-  fsGroup: 1001
+  runAsUser: 65532
+  runAsGroup: 65532
+  fsGroup: 65532
   fsGroupChangePolicy: OnRootMismatch
   seccompProfile:
     type: RuntimeDefault

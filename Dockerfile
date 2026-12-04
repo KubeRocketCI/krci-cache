@@ -10,8 +10,8 @@ LABEL org.opencontainers.image.title="krci-cache" \
 ARG TARGETARCH
 COPY --chmod=0755 dist/krci-cache-${TARGETARCH} /usr/local/bin/krci-cache
 
-# UID/GID 1001 owns existing cache volumes. Keep equal to the chart podSecurityContext default.
-USER 1001:1001
+# The base nonroot user, the WORKDIR owner. Keep equal to the chart podSecurityContext default.
+USER 65532:65532
 
 EXPOSE 8080
 
