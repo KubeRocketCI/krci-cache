@@ -142,7 +142,8 @@ All endpoints return JSON responses for better integration:
 ## Container Deployment
 
 The application is containerized using a multi-architecture approach with pre-built binaries.
-Base image: `gcr.io/distroless/static:nonroot`. No shell, no package manager. The container runs as UID/GID `1001`.
+Base image: `gcr.io/distroless/static:nonroot`. No shell, no package manager. The container runs as the base image `nonroot` user, UID/GID `65532`.
+Outside the Helm chart, the `UPLOADER_DIRECTORY` volume must be owned by UID/GID `65532`. Images up to 0.6.0 ran as `1001`: `chown -R 65532:65532` the volume before upgrading, `chown -R 1001:1001` before downgrading.
 
 ### Build
 
@@ -184,7 +185,7 @@ helm repo add epamedp https://epam.github.io/edp-helm-charts/stable
 helm install krci-cache epamedp/krci-cache --namespace krci --create-namespace
 ```
 
-The pod runs as `podSecurityContext.runAsUser`/`runAsGroup` (default `1001`, equal to the image `USER`). The `fix-permissions` init container sets the cache volume owner to the same values.
+The pod runs as `podSecurityContext.runAsUser`/`runAsGroup` (default `65532`, equal to the image user). The `fix-permissions` init container sets the cache volume owner to the same values.
 
 ### Remove a Cache Archive
 
@@ -196,10 +197,10 @@ Delete one archive through the API, from any pod in the cluster or through `kube
 curl -u username:password -F path=<codebase-name>.tar.zst -X DELETE http://krci-cache:8080/upload
 ```
 
-List or edit files on the volume: attach an ephemeral debug container that mounts the `cache` volume as UID `1001`. Requires `pods/ephemeralcontainers` RBAC.
+List or edit files on the volume: attach an ephemeral debug container that mounts the `cache` volume as UID `65532`. Requires `pods/ephemeralcontainers` RBAC.
 
 ```shell
-echo '{"securityContext":{"runAsUser":1001,"runAsGroup":1001,"runAsNonRoot":true,"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]}},"volumeMounts":[{"name":"cache","mountPath":"/uploads"}]}' > cache-debug.json
+echo '{"securityContext":{"runAsUser":65532,"runAsGroup":65532,"runAsNonRoot":true,"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]}},"volumeMounts":[{"name":"cache","mountPath":"/uploads"}]}' > cache-debug.json
 kubectl -n krci debug <krci-cache-pod> --image=busybox --custom=cache-debug.json --profile=restricted -c cache-admin -it -- sh
 ls -l /uploads
 rm /uploads/<codebase-name>.tar.zst

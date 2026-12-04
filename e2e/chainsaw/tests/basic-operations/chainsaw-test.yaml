@@ -255,3 +255,64 @@ spec:
     - script:
         content: |
           kubectl delete pod curl-test-pod -n krci-cache-e2e --ignore-not-found=true
+---
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: image-user-test
+  labels:
+    test-suite: basic-operations
+    test-type: image-user
+spec:
+  description: The image starts as its own user, with the default upload directory in its working directory
+  timeouts:
+    assert: 90s
+  steps:
+  - name: deploy-as-image-user
+    description: Deploy the image without runAsUser and without UPLOADER_DIRECTORY
+    try:
+    - apply:
+        resource:
+          apiVersion: apps/v1
+          kind: Deployment
+          metadata:
+            name: krci-cache-image-user
+          spec:
+            replicas: 1
+            selector:
+              matchLabels:
+                app.kubernetes.io/name: krci-cache-image-user
+            template:
+              metadata:
+                labels:
+                  app.kubernetes.io/name: krci-cache-image-user
+              spec:
+                securityContext:
+                  runAsNonRoot: true
+                  seccompProfile:
+                    type: RuntimeDefault
+                containers:
+                - name: krci-cache
+                  image: krci-cache:latest
+                  imagePullPolicy: IfNotPresent
+                  env:
+                  - name: UPLOADER_HOST
+                    value: 0.0.0.0
+                  securityContext:
+                    allowPrivilegeEscalation: false
+                    capabilities:
+                      drop:
+                      - ALL
+                  readinessProbe:
+                    httpGet:
+                      path: /health
+                      port: 8080
+                    periodSeconds: 2
+    - assert:
+        resource:
+          apiVersion: apps/v1
+          kind: Deployment
+          metadata:
+            name: krci-cache-image-user
+          status:
+            readyReplicas: 1

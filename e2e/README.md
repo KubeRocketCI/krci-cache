@@ -54,6 +54,7 @@ Currently implemented test scenarios include:
 - **Deployment readiness** - Ensures krci-cache pods start and become ready
 - **Service accessibility** - Tests that the service is properly exposed
 - **Authentication configuration** - Validates basic auth is properly configured
+- **Image user** - Starts the image as its own user, with the default upload directory in its working directory
 
 **Future test scenarios** (to be implemented):
 
