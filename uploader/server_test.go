@@ -158,7 +158,7 @@ func TestUploader_ServesAndShutsDownOnSIGTERM(t *testing.T) {
 	assert.Equal(t, "served", string(body), "anonymous read")
 
 	resp = httpDo(t, newUpload(t, base, "big.bin", make([]byte, 2<<20), "ci", "token"))
-	assert.GreaterOrEqual(t, resp.StatusCode, http.StatusBadRequest, "UPLOADER_MAX_UPLOAD_SIZE=1M")
+	assert.Equal(t, http.StatusRequestEntityTooLarge, resp.StatusCode, "UPLOADER_MAX_UPLOAD_SIZE=1M")
 	assert.NoFileExists(t, filepath.Join(root, "big.bin"), "oversized upload must not be published")
 
 	require.NoError(t, terminateSelf(t, done))
