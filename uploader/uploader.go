@@ -114,7 +114,7 @@ func upload(c echo.Context) error {
 		}
 
 		if err != nil {
-			return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("read multipart: %s", err))
+			return badRequestUnlessTooLarge(err, "read multipart")
 		}
 
 		if part.FormName() != "file" {
@@ -225,7 +225,7 @@ func readField(part *multipart.Part, fields map[string]string) error {
 	_ = part.Close()
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("read form field %q: %s", name, err))
+		return badRequestUnlessTooLarge(err, fmt.Sprintf("read form field %q", name))
 	}
 
 	if int64(len(buf)) > maxUploadFieldSize {
@@ -660,8 +660,43 @@ func Uploader() error {
 		log.Printf("failed to set TMPDIR=%s: %v (multipart spool may fail on readOnlyRootFilesystem pods)", absStagePath, err)
 	}
 
+	e := newServer(cfg)
+
+	addr := fmt.Sprintf("%s:%s", host, port)
+	log.Printf("krci-cache listening on %s (directory=%s, max_upload=%s, shutdown_timeout=%s)",
+		addr, directory, cfg.maxUploadSize, cfg.shutdownTimeout)
+
+	return runWithGracefulShutdown(e, addr, cfg.shutdownTimeout)
+}
+
+// Answers 413 for any error wrapping echo.ErrStatusRequestEntityTooLarge
+// (BodyLimit mid-stream reads); DefaultHTTPErrorHandler does not unwrap.
+func httpErrorHandler(e *echo.Echo) echo.HTTPErrorHandler {
+	return func(err error, c echo.Context) {
+		if errors.Is(err, echo.ErrStatusRequestEntityTooLarge) {
+			err = echo.ErrStatusRequestEntityTooLarge
+		}
+
+		e.DefaultHTTPErrorHandler(err, c)
+	}
+}
+
+// Multipart read failures are 400, except the BodyLimit error, which is wrapped
+// with %w so httpErrorHandler answers 413.
+func badRequestUnlessTooLarge(err error, action string) error {
+	if errors.Is(err, echo.ErrStatusRequestEntityTooLarge) {
+		return fmt.Errorf("%s: %w", action, err)
+	}
+
+	return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("%s: %s", action, err))
+}
+
+// newServer builds the production Echo instance. The upload directory must
+// already be set via setUploadDirectory.
+func newServer(cfg serverConfig) *echo.Echo {
 	e := echo.New()
 	e.HideBanner = true
+	e.HTTPErrorHandler = httpErrorHandler(e)
 	e.Server.ReadHeaderTimeout = readHeaderTimeout
 	e.Server.IdleTimeout = idleTimeout
 
@@ -674,9 +709,5 @@ func Uploader() error {
 
 	registerRoutes(e, http.FileServer(hideStagingFS{root: http.Dir(absRootDir)}))
 
-	addr := fmt.Sprintf("%s:%s", host, port)
-	log.Printf("krci-cache listening on %s (directory=%s, max_upload=%s, shutdown_timeout=%s)",
-		addr, directory, cfg.maxUploadSize, cfg.shutdownTimeout)
-
-	return runWithGracefulShutdown(e, addr, cfg.shutdownTimeout)
+	return e
 }
