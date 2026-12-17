@@ -1,6 +1,41 @@
 <a name="unreleased"></a>
 ## [Unreleased]
 
+### Routine
+
+- Update current development version
+
+
+<a name="v0.7.0"></a>
+## [v0.7.0] - 2026-12-17
+### Bug Fixes
+
+- return 413 when body limit is hit mid-stream
+- Run the image as the base nonroot user 65532
+
+### Testing
+
+- cover handlers, auth, upload paths, publish and server lifecycle
+
+### CI
+
+- bump actions/checkout from 6 to 7
+
+### Dependencies
+
+- bump golang.org/x/crypto to 0.61.0
+- bump golang.org/x/sys
+
+### Routine
+
+- merge exclusions, exclude entry point from coverage
+- Update current development version
+
+### BREAKING CHANGE:
+
+
+the image runs as UID/GID 65532 instead of 1001; outside the chart, chown -R 65532:65532 the UPLOADER_DIRECTORY volume before upgrading
+
 
 <a name="v0.6.0"></a>
 ## [v0.6.0] - 2026-12-02
@@ -180,7 +215,8 @@
 - update dependencies
 
 
-[Unreleased]: https://github.com/KubeRocketCI/krci-cache/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/KubeRocketCI/krci-cache/compare/v0.7.0...HEAD
+[v0.7.0]: https://github.com/KubeRocketCI/krci-cache/compare/v0.6.0...v0.7.0
 [v0.6.0]: https://github.com/KubeRocketCI/krci-cache/compare/v0.5.0...v0.6.0
 [v0.5.0]: https://github.com/KubeRocketCI/krci-cache/compare/v0.4.0...v0.5.0
 [v0.4.0]: https://github.com/KubeRocketCI/krci-cache/compare/v0.3.0...v0.4.0
