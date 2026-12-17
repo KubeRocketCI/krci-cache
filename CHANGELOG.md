@@ -2,107 +2,11 @@
 ## [Unreleased]
 
 
-<a name="v0.6.0"></a>
-## [v0.6.0] - 2026-12-02
-### Bug Fixes
-
-- Retry signature and Rekor lookups in the release workflow
-- Switch image to distroless static base
-
-### Documentation
-
-- Update Changelog
-
-### Dependencies
-
-- bump github.com/labstack/echo/v4
-
-### Routine
-
-- Cache CI tools by version
-- Update current development version
-
-
-<a name="v0.5.0"></a>
-## [v0.5.0] - 2026-11-17
+<a name="v0.7.0"></a>
+## v0.7.0 - 2026-12-14
 ### Features
 
 - Add krci-cache Helm chart and KRCI release flow
-
-### Bug Fixes
-
-- Pin Alpine packages by minor version
-- Bump golang.org/x/net to v0.62.0
-
-### Documentation
-
-- Update Changelog
-
-### Dependencies
-
-- bump github.com/labstack/echo/v4
-- bump golang.org/x/sys
-
-
-<a name="v0.4.0"></a>
-## [v0.4.0] - 2026-11-07
-### Bug Fixes
-
-- bump golang.org/x net, crypto and text to patched versions
-- bump echo to 4.15.4 and migrate to RequestLogger
-
-### Documentation
-
-- Update Changelog
-
-### CI
-
-- bump softprops/action-gh-release from 2 to 3
-- bump actions/setup-go from 6 to 7
-
-### Dependencies
-
-- bump github.com/labstack/echo/v4
-- bump github.com/labstack/echo/v4
-- bump github.com/labstack/echo/v4
-- bump golang.org/x/sys
-- bump github.com/stretchr/testify from 1.11.1 to 1.12.1
-
-### Routine
-
-- Bump Go to 1.27.3
-- Bump Go to 1.26.9
-
-
-<a name="v0.3.0"></a>
-## [v0.3.0] - 2026-07-13
-### Bug Fixes
-
-- update rsync pin to 3.4.3-r0 to unblock Docker build
-
-### Documentation
-
-- streamline CLAUDE.md
-
-### CI
-
-- automate changelog, release notes, and commit validation
-- bump actions/checkout from 6 to 7
-
-### Dependencies
-
-- bump golang.org/x/sys in the go-stdlib group
-- bump golang.org/x/net from 0.54.0 to 0.55.0
-- bump golang.org/x/crypto from 0.45.0 to 0.52.0
-- bump golang.org/x/sys in the go-stdlib group
-- bump golang.org/x/sys in the go-stdlib group
-- bump golang.org/x/sys in the go-stdlib group
-
-
-<a name="v0.2.0"></a>
-## v0.2.0 - 2026-05-21
-### Features
-
 - honor request context in publish operations and optimize tar extraction
 - stream multipart uploads to eliminate disk write amplification
 - implement atomic publish with last-writer-wins concurrency safety
@@ -110,6 +14,15 @@
 
 ### Bug Fixes
 
+- return 413 when body limit is hit mid-stream
+- Run the image as the base nonroot user 65532
+- Retry signature and Rekor lookups in the release workflow
+- Switch image to distroless static base
+- Pin Alpine packages by minor version
+- Bump golang.org/x/net to v0.62.0
+- bump golang.org/x net, crypto and text to patched versions
+- bump echo to 4.15.4 and migrate to RequestLogger
+- update rsync pin to 3.4.3-r0 to unblock Docker build
 - prevent OOM by limiting multipart form memory to 32MB
 
 ### Performance Improvements
@@ -123,16 +36,26 @@
 
 ### Testing
 
+- cover handlers, auth, upload paths, publish and server lifecycle
 - Add checks for e2e tests
 - Tune e2e tests
 - Add e2e simple tests
 
 ### Documentation
 
+- Update Changelog
+- Update Changelog
+- Update Changelog
+- streamline CLAUDE.md
 - Update README by adding use-cases
 
 ### CI
 
+- bump actions/checkout from 6 to 7
+- bump softprops/action-gh-release from 2 to 3
+- bump actions/setup-go from 6 to 7
+- automate changelog, release notes, and commit validation
+- bump actions/checkout from 6 to 7
 - implement branch-sha and semver-based image tagging for releases
 - bump docker/build-push-action from 6 to 7
 - bump docker/setup-qemu-action from 3 to 4
@@ -149,12 +72,34 @@
 
 ### Dependencies
 
+- bump golang.org/x/crypto to 0.61.0
+- bump golang.org/x/sys
+- bump github.com/labstack/echo/v4
+- bump github.com/labstack/echo/v4
+- bump golang.org/x/sys
+- bump github.com/labstack/echo/v4
+- bump github.com/labstack/echo/v4
+- bump github.com/labstack/echo/v4
+- bump golang.org/x/sys
+- bump github.com/stretchr/testify from 1.11.1 to 1.12.1
+- bump golang.org/x/sys in the go-stdlib group
+- bump golang.org/x/net from 0.54.0 to 0.55.0
+- bump golang.org/x/crypto from 0.45.0 to 0.52.0
+- bump golang.org/x/sys in the go-stdlib group
+- bump golang.org/x/sys in the go-stdlib group
+- bump golang.org/x/sys in the go-stdlib group
 - bump golang.org/x/crypto from 0.38.0 to 0.45.0
 - bump github.com/stretchr/testify from 1.11.0 to 1.11.1
 - bump github.com/stretchr/testify from 1.10.0 to 1.11.0
 
 ### Routine
 
+- merge exclusions, exclude entry point from coverage
+- Update current development version
+- Cache CI tools by version
+- Update current development version
+- Bump Go to 1.27.3
+- Bump Go to 1.26.9
 - Update alpine version to 3.23
 - Update rsync package version in Dockerfile
 - update base image version in Dockerfile
@@ -179,9 +124,10 @@
 - update golangci.yml configuration
 - update dependencies
 
+### BREAKING CHANGE:
 
-[Unreleased]: https://github.com/KubeRocketCI/krci-cache/compare/v0.6.0...HEAD
-[v0.6.0]: https://github.com/KubeRocketCI/krci-cache/compare/v0.5.0...v0.6.0
-[v0.5.0]: https://github.com/KubeRocketCI/krci-cache/compare/v0.4.0...v0.5.0
-[v0.4.0]: https://github.com/KubeRocketCI/krci-cache/compare/v0.3.0...v0.4.0
-[v0.3.0]: https://github.com/KubeRocketCI/krci-cache/compare/v0.2.0...v0.3.0
+
+the image runs as UID/GID 65532 instead of 1001; outside the chart, chown -R 65532:65532 the UPLOADER_DIRECTORY volume before upgrading
+
+
+[Unreleased]: https://github.com/KubeRocketCI/krci-cache/compare/v0.7.0...HEAD
